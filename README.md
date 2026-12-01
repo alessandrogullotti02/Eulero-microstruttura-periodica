@@ -6,7 +6,7 @@ Figure e dati numerici degli esperimenti dei Capitoli 2 e 5. Il Capitolo 2 illus
 
 | Cartella | Contenuto |
 | --- | --- |
-| `figure_tesi/` | I 19 PDF richiamati nella tesi |
+| `figure_tesi/` | I 21 PDF richiamati nella tesi |
 | `figure/tikz/`, `figure/capitolo2/` | Sorgente dei 12 schemi e grafici dei modelli dispersivi |
 | `figure/capitolo5/`, `figure/fronti_e_solitari/` | Serie di raffinamento, segnali alle sonde e stati delle onde solitarie |
 | `dati/` | Mappe iniziali e stati di Eulero e del modello di ordine 2 nei mezzi AM e PM |
