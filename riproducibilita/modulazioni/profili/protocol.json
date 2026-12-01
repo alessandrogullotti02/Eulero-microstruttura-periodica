@@ -1,0 +1,38 @@
+{
+  "gamma": 1.4,
+  "B": 1.0,
+  "contrast": 0.8,
+  "delta0": 1.0,
+  "modulation": 0.25,
+  "entrance": 80.0,
+  "modulation_length": 160.0,
+  "amplitude": 0.05,
+  "width": 20.0,
+  "xleft": -512.0,
+  "xright": 512.0,
+  "mass_half_length": 640.0,
+  "tfinal": 240.0,
+  "diagnostic_dt": 2.0,
+  "snapshot_dt": 60.0,
+  "checkpoint_dt": 20.0,
+  "cfl": 0.8,
+  "cfl_max": 0.9,
+  "euler_n": [
+    100,
+    200
+  ],
+  "spectral_n": 8192,
+  "spectral_dt": 0.02,
+  "elliptic_rtol": 2e-12,
+  "elliptic_atol": 2e-15,
+  "projection_min_ppp": 1024,
+  "projection_refinement": true,
+  "coarse_cell_width": 1.0,
+  "smooth_sigma": 2.0,
+  "soliton_amplitudes": [
+    0.0005,
+    0.001,
+    0.002
+  ],
+  "save_full_states": true
+}

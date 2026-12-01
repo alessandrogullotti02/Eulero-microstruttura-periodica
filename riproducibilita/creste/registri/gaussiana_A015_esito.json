@@ -1,0 +1,70 @@
+{
+  "ancora": [
+    60.0,
+    78.0053
+  ],
+  "finestre_verificate": 112,
+  "varianti": {
+    "400": {
+      "nominale": {
+        "estremi": [
+          48.0,
+          80.0
+        ],
+        "finestre": 140
+      },
+      "dt_doppio": {
+        "estremi": [
+          48.0,
+          80.0
+        ],
+        "finestre": 140
+      },
+      "Q_meta": {
+        "estremi": [
+          48.0,
+          80.0
+        ],
+        "finestre": 140
+      },
+      "Q_doppio": {
+        "estremi": [
+          48.0,
+          80.0
+        ],
+        "finestre": 140
+      }
+    },
+    "800": {
+      "nominale": {
+        "estremi": [
+          52.63,
+          80.0
+        ],
+        "finestre": 116
+      },
+      "dt_doppio": {
+        "estremi": [
+          53.46,
+          80.0
+        ],
+        "finestre": 112
+      },
+      "Q_meta": {
+        "estremi": [
+          52.64,
+          80.0
+        ],
+        "finestre": 116
+      },
+      "Q_doppio": {
+        "estremi": [
+          52.63,
+          80.0
+        ],
+        "finestre": 116
+      }
+    }
+  },
+  "esito": "finestre_disponibili"
+}

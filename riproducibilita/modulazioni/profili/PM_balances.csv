@@ -1,0 +1,3 @@
+n,mass_drift,mass_balance_residual,mass_boundary_flux_integral,momentum_drift,momentum_balance_residual,momentum_boundary_flux_integral,energy_drift,energy_balance_residual,energy_boundary_flux_integral,max_left_mass_flux,entropy_change,fallback_reconstruction,fallback_riemann,max_cfl,accepted_steps,rejected_steps
+100,3.5318101286206307e-12,3.5318101286206307e-12,0.0,2.2888353538863536e-15,1.692241846161326e-15,0.0,3.5383896283678566e-12,3.5383896283678566e-12,0.0,0.0,5.378565646458753,0,0,0.8000239635543506,48467,0
+200,7.176712689312368e-12,7.176712689312368e-12,0.0,3.1140063010325004e-15,2.575840008409544e-15,0.0,7.032267865129422e-12,7.032267865129422e-12,0.0,0.0,0.834312252769223,0,0,0.8000096778598899,96817,0

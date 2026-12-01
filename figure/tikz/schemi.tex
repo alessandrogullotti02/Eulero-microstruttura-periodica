@@ -1,0 +1,641 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,left=29mm,right=27mm,top=26mm,bottom=27mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{array,longtable,booktabs,calc}
+\usepackage{etoolbox,needspace}
+\usepackage{graphicx}
+\usepackage{placeins}
+\graphicspath{{figure_capitolo2/}}
+\usepackage{adjustbox}
+\usepackage[svgnames]{xcolor} 
+\newsavebox{\figurebox}
+\BeforeBeginEnvironment{tikzpicture}{\begin{adjustbox}{max width=\linewidth}}
+	\AfterEndEnvironment{tikzpicture}{\end{adjustbox}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,calc,babel}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+	pdftitle={Onde solitarie nelle equazioni di Eulero con microstruttura periodica},
+	pdfauthor={Alessandro Maria Gullotti},
+}
+
+\renewcommand{\chaptername}{Capitolo}
+\renewcommand{\appendixname}{Appendice}
+\renewcommand{\contentsname}{Indice}
+\renewcommand{\bibname}{Bibliografia}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabella}
+
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\linespread{1.10}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{0.20em}
+\setlength{\emergencystretch}{2.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\pretocmd{\section}{\Needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{8\baselineskip}}{}{}
+
+\definecolor{wenoBlue}{RGB}{31, 119, 180}
+\definecolor{wenoTeal}{RGB}{26, 140, 120}
+\definecolor{wenoOrange}{RGB}{225, 110, 25}
+\begin{document}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+			% Pannello (a): A costante
+			\begin{scope}[xshift=0cm]
+				\draw[->, thick] (-0.3,0) -- (5.5,0) node[below] {$x$};
+				\draw[->, thick] (0,-0.3) -- (0,3.8) node[left] {$t$};
+				\foreach \x in {0.5, 1.3, 2.1, 2.9, 3.7} {
+					\draw[blue!75!black, thick, ->] (\x,0) -- (\x+1.3, 3.2);
+				}
+				\node[above, font=\small\bfseries] at (2.6, 3.9) {(a) Caso lineare con $A = \text{cost.}$};
+				\node[below, font=\footnotesize, align=center] at (2.6, -0.5)
+				{Velocità $\lambda_j$ costante\\caratteristiche rettilinee e parallele};
+			\end{scope}
+			% Pannello (b): A = A(U)
+			\begin{scope}[xshift=7.5cm]
+				\draw[->, thick] (-0.3,0) -- (5.5,0) node[below] {$x$};
+				\draw[->, thick] (0,-0.3) -- (0,3.8) node[left] {$t$};
+				\draw[red!80!black, thick, ->] (0.4,0) .. controls (1.3,1.2) and (2.2,2.2) .. (2.9,3.2);
+				\draw[red!80!black, thick, ->] (1.3,0) .. controls (1.9,1.2) and (2.5,2.2) .. (3.0,3.2);
+				\draw[red!80!black, thick, ->] (2.2,0) .. controls (2.5,1.2) and (2.8,2.2) .. (3.1,3.2);
+				\draw[red!80!black, thick, ->] (3.1,0) .. controls (3.4,1.2) and (3.8,2.2) .. (4.1,3.2);
+				\draw[red!80!black, thick, ->] (4.0,0) .. controls (4.6,1.2) and (5.1,2.2) .. (5.5,3.2);
+				\node[font=\scriptsize, red!75!black] at (1.5, 2.7) {compressione};
+				\node[font=\scriptsize, red!75!black] at (4.4, 1.3) {espansione};
+				\node[above, font=\small\bfseries] at (2.6, 3.9) {(b) Caso nonlineare con $A = A(U)$};
+				\node[below, font=\footnotesize, align=center] at (2.6, -0.5)
+				{Velocità $\lambda_j(U)$ dipendente dallo stato\\le caratteristiche possono incurvarsi};
+			\end{scope}
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+			% Un unico dato iniziale per entrambi i pannelli.
+			\pgfmathsetmacro{\burgersAmplitude}{2.3}
+			\pgfmathsetmacro{\burgersWidthSquared}{1.3}
+			\pgfmathsetmacro{\burgersBreakingTime}{sqrt(\burgersWidthSquared/2)*exp(0.5)/\burgersAmplitude}
+			\pgfmathsetmacro{\burgersCriticalXi}{2+sqrt(\burgersWidthSquared/2)}
+			\pgfmathsetmacro{\burgersCriticalQ}{\burgersAmplitude*exp(-0.5)}
+			\pgfmathsetmacro{\burgersCriticalX}{\burgersCriticalXi+\burgersBreakingTime*\burgersCriticalQ}
+			\pgfmathsetmacro{\burgersFinalTime}{1.6*\burgersBreakingTime}
+			% Pannello (a): profili prima della rottura e al tempo critico.
+			\begin{scope}[xshift=0cm]
+				\draw[->, thick] (-0.3,0) -- (5.8,0) node[below] {$x$};
+				\draw[->, thick] (0,-0.2) -- (0,3.4) node[left] {$q(x,t)$};
+				\draw[blue!70!black, thick, dashed, domain=0.2:5.2, samples=120]
+				plot (\x, {\burgersAmplitude*exp(-(\x-2)^2/\burgersWidthSquared)});
+				\draw[orange!85!black, thick, domain=-1.8:3.2, samples=180, variable=\s]
+				plot ({2+\s+0.7*\burgersBreakingTime*\burgersAmplitude*exp(-\s*\s/\burgersWidthSquared)}, {\burgersAmplitude*exp(-\s*\s/\burgersWidthSquared)});
+				\draw[red!80!black, very thick, domain=-1.8:3.2, samples=240, variable=\s]
+				plot ({2+\s+\burgersBreakingTime*\burgersAmplitude*exp(-\s*\s/\burgersWidthSquared)}, {\burgersAmplitude*exp(-\s*\s/\burgersWidthSquared)});
+				\draw[dotted, thick, black!70] (\burgersCriticalX,0) -- (\burgersCriticalX,2.0);
+				\filldraw[red!80!black] (\burgersCriticalX,\burgersCriticalQ) circle (1.5pt);
+				\node[font=\scriptsize, blue!70!black] at (1.1,2.3) {$t=0$};
+				\node[font=\scriptsize, orange!85!black] at (2.7,2.65) {$t=0.7t_*$};
+				\node[font=\scriptsize, red!80!black, right] at (3.9,1.4) {$t=t_*$};
+				\node[above, font=\small\bfseries] at (2.8,3.5) {(a) Evoluzione del profilo};
+			\end{scope}
+			% Pannello (b): l'asse verticale è riscalato graficamente, con t_* a quota 2.
+			\begin{scope}[xshift=7.5cm]
+				\draw[->, thick] (-0.3,0) -- (5.8,0) node[below] {$x$};
+				\draw[->, thick] (0,-0.2) -- (0,3.4) node[left] {$t$};
+				\foreach \xi in {0.4,0.9,1.4,1.9,2.4,2.9,3.4,3.9,4.4} {
+					\pgfmathsetmacro{\qval}{\burgersAmplitude*exp(-(\xi-2)^2/\burgersWidthSquared)}
+					\draw[teal!80!black, semithick] (\xi,0) -- ({\xi+\burgersFinalTime*\qval},3.2);
+				}
+				\draw[teal!80!black, semithick, densely dashed]
+				(\burgersCriticalXi,0) -- ({\burgersCriticalXi+\burgersFinalTime*\burgersCriticalQ},3.2);
+				\draw[red!80!black, dashed, thick] (0,2) -- (5.5,2);
+				\node[left, font=\footnotesize, red!80!black] at (0,2) {$t_*$};
+				\filldraw[red!80!black] (\burgersCriticalX,2) circle (2pt);
+				\node[right, font=\scriptsize, red!80!black] at (4.5 , 2.15) {       rottura};
+				\node[above, font=\small\bfseries] at (2.8,3.5) {(b) Caratteristiche};
+			\end{scope}
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+		% Pannello (a): Traiettoria del fronte nel piano spazio-tempo
+		\begin{scope}[xshift=0cm]
+			\draw[->, thick] (-0.3,0) -- (5.4,0) node[below] {$x$};
+			\draw[->, thick] (0,-0.2) -- (0,3.5) node[left] {$t$};
+			
+			% Curva regolare del fronte x = sigma(t)
+			\draw[red!80!black, ultra thick] (1.3,0) .. controls (1.8,1.2) and (2.7,2.2) .. (3.6,3.2)
+			node[above, font=\footnotesize] {$x=\sigma(t)$};
+			
+			\node[font=\footnotesize, blue!75!black] at (1.2,2.3) {$U_L$ (regolare)};
+			\node[font=\footnotesize, teal!75!black] at (3.9,1.1) {$U_R$ (regolare)};
+			
+			\node[above, font=\small\bfseries] at (2.6,3.7) {(a) Traiettoria nel piano $(x,t)$};
+		\end{scope}
+		
+		% Pannello (b): Profilo spaziale con salto a tempo fissato
+		\begin{scope}[xshift=7.4cm]
+			\draw[->, thick] (-0.3,0) -- (5.4,0) node[below] {$x$};
+			\draw[->, thick] (0,-0.2) -- (0,3.5) node[left] {$U(x,t)$};
+			
+			% Posizione del fronte
+			\draw[dashed, red!80!black, thick] (2.6,0) -- (2.6,3.1);
+			\node[below, font=\footnotesize, red!80!black] at (2.6,0) {$\sigma(t)$};
+			
+			% Ramo sinistro e stato limite U_L
+			\draw[blue!75!black, very thick] (0.4,2.6) -- (2.6,2.35);
+			\filldraw[blue!75!black] (2.6,2.35) circle (1.8pt)
+			node[above left=2pt, font=\footnotesize] {$U_L(t)$};
+			
+			% Ramo destro e stato limite U_R
+			\draw[teal!75!black, very thick] (2.6,1.1) -- (4.9,0.9);
+			\filldraw[teal!75!black] (2.6,1.1) circle (1.8pt)
+			node[below right=2pt, font=\footnotesize] {$U_R(t)$};
+			
+			% Freccia per il salto [U]
+			\draw[<->, thick, black!80] (2.8,1.12) -- (2.8,2.33)
+			node[midway, right=3pt, font=\footnotesize] {$[U]=U_R-U_L$};
+			
+			\node[above, font=\small\bfseries] at (2.6,3.7) {(b) Profilo a tempo $t$ fissato};
+		\end{scope}
+	\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+			% Pannello (a): Shock compressivo (Lax)
+			\begin{scope}[xshift=0cm]
+				\draw[->, thick] (-2.6,0) -- (2.8,0) node[below] {$x$};
+				\draw[->, thick] (0,-0.2) -- (0,3.5) node[left] {$t$};
+				\draw[red!80!black, ultra thick] (0,0) -- (0.8,3.3) node[above] {$x=V_s t$};
+				\foreach \x/\y in {-2.2/2.2,-1.65/1.65,-1.1/1.1,-0.55/0.55} {
+					\pgfmathsetmacro{\xs}{0.8*(\y/3.3)}
+					\draw[blue!75!black, semithick, ->] (\x,0) -- (\xs,\y);
+				}
+				\foreach \x/\y in {0.45/0.8,0.9/1.6,1.35/2.4,1.8/3.2} {
+					\pgfmathsetmacro{\xs}{0.8*(\y/3.3)}
+					\draw[blue!75!black, semithick, ->] (\x,0) -- (\xs,\y);
+				}
+				\node[font=\footnotesize] at (-1.7,2.7) {$U_L$};
+				\node[font=\footnotesize] at (1.8,1.1) {$U_R$};
+				\node[above, font=\small\bfseries] at (0.1,3.8) {(a) Shock compressivo};
+				\node[below, font=\footnotesize, align=center] at (0.1,-0.4)
+				{Le caratteristiche convergono sul fronte\\d'urto da entrambi i lati};
+			\end{scope}
+			% Pannello (b): Ventaglio di rarefazione
+			\begin{scope}[xshift=7.4cm]
+				\draw[->, thick] (-2.6,0) -- (2.8,0) node[below] {$x$};
+				\draw[->, thick] (0,-0.2) -- (0,3.5) node[left] {$t$};
+				\foreach \x in {-2.2,-1.5,-0.8} {
+					\draw[teal!80!black, semithick, ->] (\x,0) -- (\x-0.4,3.1);
+				}
+				\foreach \slope in {-0.4,-0.1,0.25,0.6,0.95,1.3} {
+					\draw[orange!85!black, semithick, ->] (0,0) -- (\slope,3.1);
+				}
+				\foreach \x in {0.7,1.4,2.1} {
+					\draw[teal!80!black, semithick, ->] (\x,0) -- (\x+1.3,3.1);
+				}
+				\node[font=\footnotesize] at (-1.8,1.8) {$U_L$};
+				\node[font=\footnotesize] at (2.1,1.2) {$U_R$};
+				\node[above, font=\scriptsize, orange!85!black] at (0.74,3.1) {ventaglio};
+				\node[above, font=\small\bfseries] at (0.1,3.8) {(b) Onda di rarefazione};
+				\node[below, font=\footnotesize, align=center] at (0.1,-0.4)
+				{Le caratteristiche divergono aprendo un\\ventaglio continuo autosimile};
+			\end{scope}
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Latex, scale=1.2]
+		
+		% Parametri grafici di scala
+		% (A = 3.0, W = 1.3)
+		\def\A{3.0}
+		\def\W{1.3}
+		
+		% Assi coordinati
+		\draw[->, thick, gray!80] (-4.5, 0) -- (4.8, 0) node[below, black] {$\xi$};
+		\draw[->, thick, gray!80] (0, -0.3) -- (0, 3.8) node[left, black]  {$Q(\xi)$};
+		
+		% Profilo del solitone: Q(\xi) = A * sech^2(\xi / W)
+		% Usando l'esponenziale per massima robustezza di compilazione: 4*A / (exp(x/W) + exp(-x/W))^2
+		\draw[very thick, blue!80!black, domain=-4.2:4.2, samples=150, smooth]
+		plot (\x, { 4 * \A / ( (exp(\x/\W) + exp(-\x/\W))^2 ) });
+		
+		% --- AMPIEZZA DI PICCO A ---
+	
+		\fill[black] (0, \A) circle (1.8pt);
+		\node[left, font=\small] at (1, \A) {$A$};
+		
+		
+		% --- LARGHEZZA CARATTERISTICA W ---
+		% Tratteggi in corrispondenza di \xi = -W e \xi = +W (dove sech^2(1) \approx 0.42 * A)
+		\draw[dashed, black!40] (-\W, 0) -- (-\W, {4*\A / (exp(1)+exp(-1))^2});
+		\draw[dashed, black!40] (\W, 0)  -- (\W,  {4*\A / (exp(1)+exp(-1))^2});
+		
+		% Punti e etichette sull'asse orizzontale
+		\fill (-\W, 0) circle (1.4pt) node[below=2pt, font=\footnotesize] {$-W$};
+		\fill (\W, 0)  circle (1.4pt) node[below=2pt, font=\footnotesize] {$+W$};
+		
+		% Freccia bidirezionale per la larghezza 2W
+		\draw[<->, thick, orange!90!black] (-\W, 1.25) -- (\W, 1.25)
+		node[midway, fill=white, inner sep=2pt, font=\footnotesize] {$2W$};
+		
+
+		
+		% --- FRECCIA DI PROPAGAZIONE (VELOCITÀ V) ---
+		\draw[->, very thick, red!80!black] (2.2, 0.5) -- ++(1.4, 0)
+		node[midway, above, font=\footnotesize] {$V > c_0$};
+		
+		% Coordinate di base
+		\node[below left=2pt, font=\small] at (0,0) {$0$};
+		
+		
+	\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth, scale=0.98]
+			% Assi
+			\draw[->, thick] (-5.2, 0) -- (5.4, 0) node[below left, inner sep=2pt] {$m$};
+			\draw[->, thick] (-5.0, -0.3) -- (-5.0, 3.1);
+			
+			% Fondo periodico rapido b(m)
+			\draw[teal!70!black, semithick, domain=-4.8:4.8, samples=400]
+			plot (\x, {0.55 + 0.32*cos(deg(2*pi*\x/0.65))});
+			\node[above left, font=\footnotesize, teal!75!black] at (4.85, 0.65) {fondo periodico $b(m)$};
+			
+			% Impulso macroscopico di pressione p(m,0) - p_*
+			\draw[red!80!black, very thick, domain=-4.8:4.8, samples=150]
+			plot (\x, {1.25 + 1.45*exp(-(\x/1.85)^2)});
+			\draw[red!50!black, dotted, semithick] (-4.8, 1.25) -- (4.8, 1.25);
+			\node[above left, font=\footnotesize, red!80!black] at (4.85, 1.35) {impulso $p(m,0)$};
+			\node[left, font=\scriptsize] at (-5.0, 1.25) {$p_*$};
+			
+			% Indicazione di W_m
+			\draw[<->, thick, red!80!black] (-1.85, 2.05) -- (1.85, 2.05)
+			node[midway, fill=white, inner sep=1.5pt, font=\footnotesize] {$2W_m$};
+			\draw[dashed, thin, red!70!black] (-1.85, 1.25) -- (-1.85, 2.15);
+			\draw[dashed, thin, red!70!black] (1.85, 1.25) -- (1.85, 2.15);
+			
+			% Indicazione di \delta_m
+			\pgfmathsetmacro{\xcell}{0.65}
+			\draw[dotted, semithick, teal!80!black] ({2*\xcell}, 0) -- ({2*\xcell}, 1.05);
+			\draw[dotted, semithick, teal!80!black] ({3*\xcell}, 0) -- ({3*\xcell}, 1.05);
+			\draw[<->, thick, teal!80!black] ({2*\xcell}, -0.35) -- ({3*\xcell}, -0.35)
+			node[midway, below, font=\footnotesize] {$\delta_m$};
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+			
+			%--------------------------------------------------------------
+			% Pannello (a) trasmissione diretta e riflessioni
+			%--------------------------------------------------------------
+			\begin{scope}[xshift=0cm]
+				
+				% Strati periodici
+				\foreach \x in {0.0, 1.4, 2.8, 4.2} {
+					\fill[teal!10] (\x,0) rectangle (\x+0.7,3.3);
+				}
+				
+				\foreach \x in {0.7, 1.4, 2.1, 2.8, 3.5, 4.2, 4.9} {
+					\draw[dotted, thin, gray!70]
+					(\x,0) -- (\x,3.3);
+				}
+				
+				% Assi
+				\draw[->, thick] (-0.2,0) -- (5.4,0)
+				node[below] {$m$};
+				
+				\draw[->, thick] (0,-0.2) -- (0,3.5)
+				node[left] {$t$};
+				
+				% Traiettoria della componente direttamente trasmessa
+				\draw[blue!80!black, very thick, ->]
+				(0,0)
+				-- (0.7,0.35)
+				-- (1.4,0.90)
+				-- (2.1,1.25)
+				-- (2.8,1.80)
+				-- (3.5,2.15)
+				-- (4.2,2.70)
+				-- (4.8,3.00);
+				
+				% Velocità media di primo arrivo
+				\draw[blue!60!black, dashed, semithick]
+				(0,0) -- (4.8,3.085714)
+				node[below right, font=\scriptsize, pos=0.78]
+				{$m=c_{\max,\mathrm L}t$};
+				
+				% Riflessioni rappresentate schematicamente
+				\draw[red!75!black, thin, ->]
+				(0.7,0.35) -- (0.0,0.85);
+				
+				\draw[red!75!black, thin, ->]
+				(1.4,0.90) -- (0.7,1.45) -- (1.4,1.80);
+				
+				\draw[red!75!black, thin, ->]
+				(2.1,1.25) -- (1.4,1.80) -- (2.1,2.15);
+				
+				\draw[red!75!black, thin, ->]
+				(2.8,1.80) -- (2.1,2.35) -- (2.8,2.70);
+				
+				% Velocità omogeneizzata delle onde lunghe
+				\draw[red!80!black, ultra thick, ->]
+				(0,0) -- (3.7,3.15)
+				node[above, font=\scriptsize]
+				{$m=c_{\mathrm{eff,L}}t$};
+				
+				\node[above, font=\small\bfseries]
+				at (2.6,3.6)
+				{(a) Transito e riflessioni};
+				
+			\end{scope}
+			
+			%--------------------------------------------------------------
+			% Pannello (b) velocità al variare del contrasto
+			%--------------------------------------------------------------
+			\begin{scope}[xshift=7.4cm]
+				
+				% Assi
+				\draw[->, thick] (-0.2,0) -- (5.2,0)
+				node[below] {$a$};
+				
+				\draw[->, thick] (0,-0.2) -- (0,3.5)
+				node[left] {$c$};
+				
+				% Valori del contrasto sull'asse orizzontale
+				\draw (0,0.05) -- (0,-0.05)
+				node[below, font=\scriptsize] {$0$};
+				
+				\draw (2.42,0.05) -- (2.42,-0.05)
+				node[below, font=\scriptsize] {$0.5$};
+				
+				\draw (4.60,0.05) -- (4.60,-0.05)
+				node[below, font=\scriptsize] {$0.95$};
+				
+				% Velocità efficace costante perché <b> = B
+				\pgfmathsetmacro{\yc}{2.1}
+				
+				\draw[dotted, semithick, black!70]
+				(0,\yc) -- (4.8,\yc);
+				
+				\draw[red!80!black, very thick]
+				(0,\yc) -- (4.6,\yc);
+				
+				\node[below, font=\scriptsize, red!80!black]
+				at (2.8,\yc-0.05)
+				{$c_{\mathrm{eff,L}}$};
+				
+				% Velocità di primo arrivo per
+				% b(y) = B[1 + a cos(2 pi y)]
+				\draw[blue!80!black, very thick, smooth]
+				plot coordinates {
+					(0.000000,2.100000)
+					(0.383333,2.100824)
+					(0.766667,2.103315)
+					(1.150000,2.107531)
+					(1.533333,2.113572)
+					(1.916667,2.121597)
+					(2.300000,2.131832)
+					(2.683333,2.144609)
+					(3.066667,2.160417)
+					(3.450000,2.180007)
+					(3.833333,2.204628)
+					(4.216667,2.236648)
+					(4.600000,2.282094)
+				};
+				
+				\node[above left, font=\scriptsize, blue!80!black]
+				at (4.5,2.45)
+				{$c_{\max,\mathrm L}$};
+				
+				\node[above, font=\small\bfseries]
+				at (2.18,3.6)
+				{(b) Confronto fra le velocità};
+				
+			\end{scope}
+			
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}
+			
+			% Celle del supporto complessivo
+			\foreach \xmin/\xmax/\xmid/\idx in {
+				0.0/1.5/0.75/{i-2},
+				1.5/3.0/2.25/{i-1},
+				3.0/4.5/3.75/{i},
+				4.5/6.0/5.25/{i+1},
+				6.0/7.5/6.75/{i+2}%
+			}{
+				\draw[fill=gray!8, draw=black!70, line width=0.6pt] 
+				(\xmin, 1.2) rectangle (\xmax, 2.0);
+				\node at (\xmid, 1.6) {$\overline{a}_{\idx}$};
+				\node[above, font=\small] at (\xmid, 2.0) {$I_{\idx}$};
+			}
+			
+			% Interfaccia tra cella i e cella i+1
+			\draw[red!80!black, dashed, line width=1.1pt] (4.5, -2.6) -- (4.5, 2.6);
+			\node[above, red!80!black, font=\bfseries] at (4.5, 2.6) {$x_{i+1/2}$};
+			
+			% Stencil candidati
+			\filldraw[fill=wenoBlue!12, draw=wenoBlue!85!black, line width=0.8pt] 
+			(0.0, 0.0) rectangle (4.5, 0.7);
+			\draw[wenoBlue!60!black, line width=0.4pt] (1.5, 0.0) -- (1.5, 0.7);
+			\draw[wenoBlue!60!black, line width=0.4pt] (3.0, 0.0) -- (3.0, 0.7);
+			\node[left, wenoBlue!85!black, font=\bfseries] at (-0.2, 0.35) {$S_0$};
+			\node[right, wenoBlue!85!black] at (7.8, 0.35) {$a^{(0)}_{i+1/2}$};
+			
+			\filldraw[fill=wenoTeal!12, draw=wenoTeal!85!black, line width=0.8pt] 
+			(1.5, -1.1) rectangle (6.0, -0.4);
+			\draw[wenoTeal!60!black, line width=0.4pt] (3.0, -1.1) -- (3.0, -0.4);
+			\draw[wenoTeal!60!black, line width=0.4pt] (4.5, -1.1) -- (4.5, -0.4);
+			\node[left, wenoTeal!85!black, font=\bfseries] at (-0.2, -0.75) {$S_1$};
+			\node[right, wenoTeal!85!black] at (7.8, -0.75) {$a^{(1)}_{i+1/2}$};
+			
+			\filldraw[fill=wenoOrange!12, draw=wenoOrange!85!black, line width=0.8pt] 
+			(3.0, -2.2) rectangle (7.5, -1.5);
+			\draw[wenoOrange!60!black, line width=0.4pt] (4.5, -2.2) -- (4.5, -1.5);
+			\draw[wenoOrange!60!black, line width=0.4pt] (6.0, -2.2) -- (6.0, -1.5);
+			\node[left, wenoOrange!85!black, font=\bfseries] at (-0.2, -1.85) {$S_2$};
+			\node[right, wenoOrange!85!black] at (7.8, -1.85) {$a^{(2)}_{i+1/2}$};
+			
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth]
+		\node[draw, rounded corners, align=center, text width=2.5cm,
+		minimum height=1cm] (inizio) at (0,0)
+		{Spettro\\$N$ modi};
+		\node[draw, rounded corners, align=center, text width=2.5cm,
+		minimum height=1cm] (esteso) at (3.8,0)
+		{Spettro esteso\\$2N$ modi};
+		\node[draw, rounded corners, align=center, text width=2.5cm,
+		minimum height=1cm] (prodotti) at (7.6,0)
+		{Termini nonlineari\\su $2N$ punti};
+		\node[draw, rounded corners, align=center, text width=2.5cm,
+		minimum height=1cm] (risultato) at (11.4,0)
+		{Risultato\\su $N$ modi};
+		\draw[->, thick] (inizio.east) -- (esteso.west);
+		\draw[->, thick] (esteso.east) -- (prodotti.west);
+		\draw[->, thick] (prodotti.east) -- (risultato.west);
+		\node[font=\small] at (1.9,1.43) {$E_{N\to2N}$};
+		\node[font=\small] at (5.7,1.43) {FFT inversa};
+		\node[font=\small] at (9.5,1.43) {FFT e $P_N$};
+	\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=stealth]
+			
+			% Fascia di transizione e indicazione del suo spessore
+			\fill[wenoBlue!8] (2.0,0.0) rectangle (5.2,3.9);
+			\draw[wenoBlue!65!black,dashed,line width=0.6pt]
+			(2.0,0.0) -- (2.0,3.9)
+			(5.2,0.0) -- (5.2,3.9);
+			\draw[<->,wenoBlue!85!black,line width=0.75pt]
+			(2.0,4.02) -- (5.2,4.02);
+			\node[above,wenoBlue!85!black,font=\small]
+			at (3.6,4.04) {$\ell_h=Ch$};
+			
+			% Assi e valori limite
+			\draw[->,line width=0.75pt]
+			(0.0,0.0) -- (7.5,0.0) node[right] {$x$};
+			\draw[->,line width=0.75pt]
+			(0.0,0.0) -- (0.0,4.45) node[above] {$f$};
+			\draw[line width=0.7pt]
+			(-0.08,1.0) -- (0.08,1.0)
+			(-0.08,3.6) -- (0.08,3.6);
+			\node[left,font=\small] at (-0.1,1.0) {$f_-$};
+			\node[left,font=\small] at (-0.1,3.6) {$f_+$};
+			\draw[black!35,dotted,line width=0.6pt]
+			(0.0,1.0) -- (0.4,1.0)
+			(0.0,3.6) -- (3.6,3.6);
+			
+			% Griglia e posizione del salto
+			\foreach \xb in {0.4,1.2,2.0,2.8,3.6,4.4,5.2,6.0,6.8}{
+				\draw[black!75,line width=0.6pt]
+				(\xb,-0.09) -- (\xb,0.09);
+			}
+			\draw[<->,black!80,line width=0.65pt]
+			(0.4,-0.28) -- (1.2,-0.28);
+			\node[below,font=\small] at (0.8,-0.30) {$h$};
+			\draw[black!55,densely dashed,line width=0.85pt]
+			(3.6,0.0) -- (3.6,3.6);
+			\node[below,font=\small] at (3.6,-0.14) {$X_s$};
+			
+			% Discontinuità esatta e profilo regolarizzato
+			\draw[black!60,densely dashed,line width=0.95pt]
+			(0.4,1.0) -- (3.6,1.0) -- (3.6,3.6) -- (6.8,3.6);
+			\draw[wenoBlue,line width=1.35pt,smooth,samples=120,domain=0.4:6.8]
+			plot (\x,{1.0+2.6/(1.0+exp(-(\x-3.6)/0.35))});
+			
+			% Rappresentazione schematica dei valori di cella
+			\foreach \xc in {0.8,1.6,2.4,3.2,4.0,4.8,5.6,6.4}{
+				\pgfmathsetmacro{\fval}{1.0+2.6/(1.0+exp(-(\xc-3.6)/0.35))}
+				\draw[wenoOrange,line width=1.15pt]
+				(\xc-0.34,\fval) -- (\xc+0.34,\fval);
+				\fill[wenoOrange] (\xc,\fval) circle (1.7pt);
+			}
+			\draw[<->,black!85,line width=0.75pt]
+			(7.05,1.0) -- (7.05,3.6);
+			\node[right,font=\small] at (7.10,2.3) {$J=f_+-f_-$};
+			
+			% Legenda
+			\begin{scope}[shift={(0.25,2.65)}]
+				\fill[white,draw=black!25,line width=0.5pt]
+				(0.0,0.0) rectangle (3.05,1.32);
+				\draw[black!60,densely dashed,line width=0.95pt]
+				(0.15,1.06) -- (0.65,1.06);
+				\node[right,font=\scriptsize]
+				at (0.72,1.06) {Discontinuità esatta};
+				\draw[wenoBlue,line width=1.35pt]
+				(0.15,0.66) -- (0.65,0.66);
+				\node[right,font=\scriptsize]
+				at (0.72,0.66) {Profilo $f_h(x)$};
+				\draw[wenoOrange,line width=1.15pt]
+				(0.20,0.26) -- (0.60,0.26);
+				\fill[wenoOrange] (0.40,0.26) circle (1.6pt);
+				\node[right,font=\scriptsize]
+				at (0.72,0.26) {Valori di cella};
+			\end{scope}
+			
+		\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}
+		\begin{scope}[x=0.66cm,y=0.75cm]
+			\fill[gray!12] (4.2,0) rectangle (5.8,3.62);
+			\draw[gray!75,densely dotted] (5,0) -- (5,3.62);
+			\draw[->] (0,0) -- (9.1,0) node[right] {$x$};
+			\draw[->] (0,0) -- (0,4.2) node[above] {$U_j$};
+			\draw (5,0.07) -- (5,-0.07) node[below] {$X_s$};
+			
+			\draw[blue!75!black,thick] (1.7,2.728) -- (4.2,3.078);
+			\draw[blue!75!black,thick,dashed] (4.2,3.078) -- (5,3.19);
+			\draw[teal!70!black,thick,dashed] (5,1.15) -- (5.8,1.246);
+			\draw[teal!70!black,thick] (5.8,1.246) -- (8.3,1.546);
+			
+			\foreach \xx/\yy in
+			{2/2.785,2.5/2.812,3/2.936,3.5/2.952,4/3.065}
+			\fill[blue!75!black] (\xx,\yy) circle[radius=1.6pt];
+			\foreach \xx/\yy in {4.5/2.93,5/2.25,5.5/1.52}
+			\fill[gray!65] (\xx,\yy) circle[radius=1.6pt];
+			\foreach \xx/\yy in
+			{6/1.255,6.5/1.358,7/1.364,7.5/1.478,8/1.495}
+			\fill[teal!70!black] (\xx,\yy) circle[radius=1.6pt];
+			
+			\draw[blue!75!black,thick,fill=white] (5,3.19)
+			circle[radius=2pt] node[above left] {$U_j^\ell$};
+			\draw[teal!70!black,thick,fill=white] (5,1.15)
+			circle[radius=2pt] node[below right] {$U_j^r$};
+			\node[font=\small] at (4.55,-1.30) {(a) Stima delle tracce};
+		\end{scope}
+		
+		\begin{scope}[xshift=7.25cm]
+			\draw[->] (0,0) -- (4.25,0) node[right] {$V$};
+			\draw[->] (0,0) -- (0,3.15) node[above] {$J(V)$};
+			\draw[violet!75!black,thick,domain=0.3:3.9,samples=60]
+			plot (\x,{0.52+0.66*(\x-2.1)^2});
+			\draw[gray!75,densely dotted] (2.1,0) -- (2.1,0.52);
+			\draw (2.1,0.05) -- (2.1,-0.05) node[below] {$V_s$};
+			\fill[violet!75!black] (2.1,0.52) circle[radius=2pt];
+			\node[font=\small] at (2.15,-0.975) {(b) Controllo di coerenza};
+		\end{scope}
+	\end{tikzpicture}
+\clearpage
+\begin{tikzpicture}[>=Stealth,x=1.65cm,y=1.15cm]
+		\draw[->] (0,0) -- (4.55,0) node[right] {$t$};
+		\draw[->] (0,0) -- (0,3.35) node[above] {$X_f(t)$};
+		
+		\draw[black!35,densely dashed]
+		(0,0.50) -- (1,1.10) -- (2,1.40)
+		-- (3,2.30) -- (4,2.90);
+		
+		\draw[blue!75!black,thick]
+		(0,0.50) .. controls (0.333333,0.75)
+		and (0.666667,0.966667) .. (1,1.10)
+		.. controls (1.333333,1.233333)
+		and (1.666667,1.25) .. (2,1.40)
+		.. controls (2.333333,1.55)
+		and (2.666667,2.06) .. (3,2.30)
+		.. controls (3.333333,2.54)
+		and (3.666667,2.75) .. (4,2.90);
+		
+		\foreach \xx/\yy in {0/0.50,1/1.10,2/1.40,3/2.30,4/2.90}{
+			\fill (\xx,\yy) circle (1.7pt);
+		}
+		
+		\coordinate (P) at (2.5,1.81625);
+		\draw[black!65,densely dotted,->] (0,1.81625) -- (P);
+		\draw[black!65,densely dotted,->] (P) -- (2.5,0);
+		\fill[blue!75!black] (P) circle (1.8pt);
+		\node[left] at (0,1.81625) {$x_\star$};
+		\node[below] at (2.5,0) {$\tau(x_\star)$};
+		
+		\begin{scope}[shift={(0.20,2.22)}]
+			\fill[white,draw=black!25,line width=0.5pt]
+			(0,0) rectangle (1.78,0.96);
+			\fill (0.22,0.76) circle (1.5pt);
+			\node[right,font=\scriptsize] at (0.40,0.76) {Campioni};
+			\draw[black!35,densely dashed] (0.10,0.48) -- (0.36,0.48);
+			\node[right,font=\scriptsize] at (0.40,0.48) {Secanti};
+			\draw[blue!75!black,thick] (0.10,0.20) -- (0.36,0.20);
+			\node[right,font=\scriptsize] at (0.40,0.20) {Curva PCHIP};
+		\end{scope}
+	\end{tikzpicture}
+\end{document}

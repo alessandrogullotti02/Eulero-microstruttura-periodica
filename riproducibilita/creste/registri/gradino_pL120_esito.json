@@ -1,0 +1,64 @@
+{
+  "ancora": [
+    25.0,
+    32.1573
+  ],
+  "finestre_verificate": 0,
+  "varianti": {
+    "400": {
+      "nominale": {
+        "estremi": [
+          15.0,
+          30.0
+        ],
+        "finestre": 55
+      },
+      "dt_doppio": {
+        "estremi": null,
+        "finestre": 0
+      },
+      "Q_meta": {
+        "estremi": [
+          15.0,
+          30.0
+        ],
+        "finestre": 55
+      },
+      "Q_doppio": {
+        "estremi": [
+          15.0,
+          30.0
+        ],
+        "finestre": 55
+      }
+    },
+    "800": {
+      "nominale": {
+        "estremi": [
+          22.14,
+          30.0
+        ],
+        "finestre": 19
+      },
+      "dt_doppio": {
+        "estremi": null,
+        "finestre": 0
+      },
+      "Q_meta": {
+        "estremi": [
+          22.14,
+          30.0
+        ],
+        "finestre": 19
+      },
+      "Q_doppio": {
+        "estremi": [
+          22.14,
+          30.0
+        ],
+        "finestre": 19
+      }
+    }
+  },
+  "esito": "inconclusivo"
+}

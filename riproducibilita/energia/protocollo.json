@@ -1,0 +1,36 @@
+{
+  "cadence": 0.05,
+  "cases": {
+    "gaussiana": [
+      512,
+      80,
+      30
+    ],
+    "gradino": [
+      1280,
+      60,
+      10
+    ]
+  },
+  "cfl": 0.8,
+  "cfl_max": 0.9,
+  "cmax": 1.2438367811696973,
+  "energy": "rho*u**2/2 + (p-pR-gamma*pR*((p/pR)**(1/gamma)-1))/(gamma-1)",
+  "energy_quadrature": "midpoint on conservative cell averages; linear inversion inside cell",
+  "gamma": 1.4,
+  "levels": [
+    1e-10,
+    1e-08,
+    1e-06,
+    0.0001
+  ],
+  "p_right": 1.0,
+  "resolutions": [
+    200,
+    400
+  ],
+  "right_cut": {
+    "gaussiana": "L/2",
+    "gradino": "L/4"
+  }
+}
